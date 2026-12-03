@@ -1,0 +1,3 @@
+mkdir -p src/aeropulse/{simulator,data,analytics,ml,maintenance,reports} app/pages datasets/{raw,processed} models notebooks tests docs output
+touch src/aeropulse/__init__.py src/aeropulse/{simulator,data,analytics,ml,maintenance,reports}/__init__.py
+printf "\ndatasets/raw/\noutput/\n.DS_Store\n" >> .gitignore
