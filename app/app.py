@@ -13,6 +13,7 @@ st.info(
 )
 
 st.subheader("Available workflows")
+st.write("- Interactive animated engine simulation with live telemetry")
 st.write("- Fault detection with Z-scores, sudden-change checks, demonstration limits, and Isolation Forest")
 st.write("- Fleet simulation and sensor-level processing")
 st.write("- NASA C-MAPSS loading and sensor history visualization")

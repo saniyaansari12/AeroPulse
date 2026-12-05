@@ -10,6 +10,7 @@ AeroPulse is an educational aircraft-engine health-monitoring project implemente
 - **Phase 4:** Z-scores, sudden-change detection, demonstration limits, Isolation Forest, severity classification, persistent fault history, and Streamlit UI
 - **Phase 5:** NASA C-MAPSS FD001-FD004 loaders, 26-column parsing, RUL label generation, rolling features, engine-level splitting, and sensor history charts
 - **Phase 6:** Random Forest and Gradient Boosting RUL pipelines, engine-separated validation, RMSE/MAE/NASA metrics, model selection, prediction, and joblib persistence
+- **Interactive Engine Simulation:** animated turbofan visualization, live simulator telemetry, scenario controls, Phase 3 processing, and Phase 4 condition status
 
 AeroPulse is not certified for aviation use. Statistical anomaly and RUL outputs are educational demonstrations, not maintenance-release or airworthiness decisions.
 

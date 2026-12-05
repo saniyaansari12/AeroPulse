@@ -16,6 +16,7 @@ from .sensors import DEFAULT_SENSORS, SensorSpec
 class EngineConfig:
     engine_id: int = 1
     life_cycles: int = 200          # N: cycles until end of life
+    nominal_power: float = 1.0      # nominal operating power, 1.0 = nominal cruise
     degradation_shape: float = 3.0  # b in the degradation curve
     initial_wear: float = 0.0       # d0
     power_variation: float = 0.02   # std of the power setting around 1.0
@@ -23,6 +24,8 @@ class EngineConfig:
     seed: int | None = None         # same seed -> identical data
 
     def __post_init__(self):
+        if not 0.5 <= self.nominal_power <= 1.2:
+            raise ValueError("nominal_power must be in [0.5, 1.2]")
         if not 0.0 <= self.power_variation < 0.2:
             raise ValueError("power_variation must be in [0, 0.2)")
         if self.noise_scale < 0:
@@ -36,7 +39,7 @@ def simulate_engine(config: EngineConfig = EngineConfig(),
     n = config.life_cycles
 
     d = degradation_curve(n, config.degradation_shape, config.initial_wear)
-    power = 1.0 + config.power_variation * rng.standard_normal(n)
+    power = config.nominal_power + config.power_variation * rng.standard_normal(n)
 
     data = {
         "engine_id": config.engine_id,

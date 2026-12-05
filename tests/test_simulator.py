@@ -68,6 +68,14 @@ def test_fleet_contains_every_engine_and_is_labelled_simulated():
     assert (fleet.groupby("engine_id")["rul_true"].min() == 0).all()
 
 
+def test_nominal_power_is_reflected_in_sensor_values():
+    low = simulate_engine(EngineConfig(life_cycles=20, nominal_power=0.8,
+                                       power_variation=0.0, noise_scale=0.0, seed=1))
+    high = simulate_engine(EngineConfig(life_cycles=20, nominal_power=1.1,
+                                        power_variation=0.0, noise_scale=0.0, seed=1))
+    assert (high["egt_c"] > low["egt_c"]).all()
+
+
 def test_invalid_config_is_rejected():
     with pytest.raises(ValueError):
         EngineConfig(power_variation=0.5)

@@ -6,6 +6,21 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_simulation_trajectory_uses_real_simulator_columns():
+    from aeropulse.simulator import build_engine_trajectory
+
+    frame = build_engine_trajectory(
+        engine_id=3,
+        scenario="Healthy operation",
+        nominal_power=1.0,
+        power_variation=0.02,
+        life_cycles=60,
+    )
+    assert len(frame) == 60
+    assert set(["engine_id", "cycle", "power_setting", "egt_c", "vib_mms", "source"]) <= set(frame.columns)
+    assert set(frame["source"]) == {"simulated"}
+
+
 def test_main_app_starts():
     app = AppTest.from_file(str(ROOT / "app" / "app.py"), default_timeout=10)
     app.run()
@@ -25,6 +40,28 @@ def test_rul_page_starts_with_synthetic_artifact():
                             default_timeout=30)
     app.run()
     assert not app.exception
+
+
+def test_engine_simulation_scenarios_change_real_sensor_trajectories():
+    from aeropulse.simulator import build_engine_trajectory
+
+    healthy = build_engine_trajectory(2, "Healthy operation", 1.0, 0.02, 60)
+    vibration = build_engine_trajectory(2, "Abnormal vibration", 1.0, 0.02, 60)
+    elevated = build_engine_trajectory(2, "Elevated temperature", 1.0, 0.02, 60)
+
+    assert vibration["vib_mms"].iloc[-1] > healthy["vib_mms"].iloc[-1]
+    assert elevated["egt_c"].iloc[-1] > healthy["egt_c"].iloc[-1]
+
+
+def test_engine_simulation_page_starts():
+    app = AppTest.from_file(str(ROOT / "app" / "pages" / "03_Engine_Simulation.py"),
+                            default_timeout=30)
+    app.run()
+    assert not app.exception
+    labels = [button.label for button in app.button]
+    slider_labels = [slider.label for slider in app.slider]
+    assert {"Start", "Pause", "Reset"} <= set(labels)
+    assert "Animation speed" in slider_labels
 
 
 def test_fault_page_starts():
