@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from streamlit.components.v1 import html
+import streamlit.components.v1 as components
 
 from aeropulse.maintenance import FaultConfig, FaultHistory, run_fault_detection
 from aeropulse.simulator import build_engine_trajectory, inject_demo_fault
@@ -82,11 +82,11 @@ def _engine_twin(component_colors: dict[str, str], running: bool) -> str:
     fan_class = "rotor running" if running else "rotor"
     return f"""<!doctype html><html><head><style>
       * {{ box-sizing:border-box; }} html,body {{ margin:0; background:#0b1421; overflow:hidden; }}
-      .stage {{ height:356px; display:flex; align-items:center; background:
+    .stage {{ width:100%; height:396px; display:flex; align-items:center; background:
         linear-gradient(rgba(67,190,224,.045) 1px,transparent 1px),
         linear-gradient(90deg,rgba(67,190,224,.045) 1px,transparent 1px),#0b1421;
         background-size:24px 24px; border:1px solid #20354a; border-radius:7px; overflow:hidden; }}
-      svg {{ width:100%; min-width:820px; height:auto; max-height:346px; }}
+    svg {{ display:block; width:100%; min-width:0; height:auto; max-height:382px; }}
       .case {{ fill:url(#case); stroke:#758a9b; stroke-width:4; }}
       .inner-case {{ fill:#122235; stroke:#536e83; stroke-width:2; }}
       .shaft {{ stroke:#b8c6cf; stroke-width:8; }}
@@ -265,7 +265,11 @@ component_colors = {}
 for component, keys in component_keys.items():
     component_level = max((_channel_level(report, key) for key in keys), default=0)
     component_colors[component] = ("#39d98a", "#f2b84b", "#ff5964")[component_level]
-st.html(_engine_twin(component_colors, bool(st.session_state.fd_running)))
+components.html(
+    _engine_twin(component_colors, bool(st.session_state.fd_running)),
+    height=410,
+    scrolling=False,
+)
 st.caption("Component halos reflect current channel flags. Fan rotation and core-flow animation follow simulation state. Fault injections are synthetic sensor deviations used to exercise the detector.")
 
 sensor_values = [

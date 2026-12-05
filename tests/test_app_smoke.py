@@ -72,6 +72,15 @@ def test_fault_page_starts():
     labels = [button.label for button in app.button]
     assert {"Start", "Pause", "Reset", "Inject overheating",
             "Inject excessive vibration", "Inject abnormal pressure"} <= set(labels)
+    engine_frames = app.get("iframe")
+    assert len(engine_frames) == 1
+    engine_document = engine_frames[0].proto.srcdoc
+    assert '<svg viewBox="0 0 1180 400"' in engine_document
+    assert engine_document.count("transform=\"rotate(") == 12
+    assert "LOW / HIGH PRESSURE COMPRESSORS" in engine_document
+    assert "COMBUSTION CHAMBER" in engine_document
+    assert "TURBINE STAGES" in engine_document
+    assert "@keyframes spin" in engine_document
 
 
 def test_fault_page_displays_injected_detector_severity():
