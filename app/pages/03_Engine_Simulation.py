@@ -5,6 +5,7 @@ import time
 
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit.components.v1 import html
 
 from aeropulse.simulator import DEFAULT_SENSORS
 
@@ -80,10 +81,10 @@ html, body, [data-testid="stAppViewContainer"] {
 .status-stopped { color:#9aa6ba; }
 .component-label { fill:#c8d5e6; font:600 11px system-ui; }
 .component-line { stroke:#5a7897; stroke-width:1.5; fill:none; }
-.telemetry { background:#101b2d; border:1px solid #20324a; border-radius:8px; padding:14px 16px; min-height:100px; }
-.telemetry-label { color:#9aa6ba; font-size:12px; text-transform:uppercase; }
-.telemetry-value { color:#e8eef7; font-size:27px; font-weight:700; margin-top:5px; }
-.telemetry-unit { color:#46c7d5; font-size:13px; margin-left:5px; }
+.telemetry { background:#101b2d; border:1px solid #20324a; border-radius:8px; padding:14px 16px; height:112px; box-sizing:border-box; }
+.telemetry-label { color:#9aa6ba; font-size:12px; line-height:16px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.telemetry-value { display:flex; align-items:baseline; white-space:nowrap; color:#e8eef7; font-size:24px; line-height:32px; font-weight:700; margin-top:8px; }
+.telemetry-unit { color:#46c7d5; font-size:12px; line-height:16px; margin-left:6px; white-space:nowrap; }
 .small-status { font-size:12px; color:#9aa6ba; }
 </style>
 """, unsafe_allow_html=True)
@@ -176,7 +177,28 @@ with left:
     flow_duration = max(0.35, 1.50 / animation_speed)
     fan_class = f"mechanical {motion_state}"
     combustion_opacity = max(0.55, min(1.0, float(latest["power_setting"])))
-    st.markdown(f"""
+    html(f"""
+    <style>
+      html, body {{ margin:0; background:#0b1625; overflow:hidden; }}
+      .engine-stage {{ height:430px; display:flex; align-items:center; justify-content:center; background:linear-gradient(rgba(70,199,213,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(70,199,213,.045) 1px,transparent 1px),#0b1625; background-size:24px 24px; border:1px solid #1d3048; border-radius:8px; box-sizing:border-box; }}
+      .turbofan {{ width:98%; max-height:410px; filter:drop-shadow(0 18px 28px rgba(0,0,0,.55)); }}
+      .mechanical.running {{ transform-box:fill-box; transform-origin:center; animation:mechanical-spin var(--spin-duration,.32s) linear infinite; }}
+      .mechanical.paused {{ transform-box:fill-box; transform-origin:center; }}
+      .turbine.running {{ animation-duration:calc(var(--spin-duration,.32s) * .85); }}
+      .air-particle {{ stroke:#58d7ed; stroke-width:3; fill:none; stroke-linecap:round; stroke-dasharray:18 16; opacity:.8; }}
+      .air-particle.running {{ animation:flow var(--flow-duration,1.2s) linear infinite; }}
+      .air-particle.paused {{ opacity:.18; }}
+      .fuel-particle {{ stroke:#ffb84d; stroke-width:4; stroke-linecap:round; stroke-dasharray:4 10; }}
+      .fuel-particle.running {{ animation:flow var(--flow-duration,1.2s) linear infinite reverse; }}
+      .hot-gas.running {{ animation:pulse-gas var(--flow-duration,1.2s) ease-in-out infinite alternate; }}
+      .exhaust.running {{ animation:exhaust-flow calc(var(--flow-duration,1.2s) * .7) linear infinite; }}
+      .component-label {{ fill:#c8d5e6; font:600 11px system-ui; }}
+      .component-line {{ stroke:#5a7897; stroke-width:1.5; fill:none; }}
+      @keyframes mechanical-spin {{ to {{ transform:rotate(360deg); }} }}
+      @keyframes flow {{ to {{ stroke-dashoffset:-68; }} }}
+      @keyframes pulse-gas {{ from {{ opacity:.72; }} to {{ opacity:1; }} }}
+      @keyframes exhaust-flow {{ to {{ stroke-dashoffset:-90; }} }}
+    </style>
     <div class="engine-stage">
       <svg class="turbofan" style="--spin-duration:{spin_duration:.2f}s;--flow-duration:{flow_duration:.2f}s" viewBox="0 0 1180 440" role="img" aria-label="Animated turbofan engine cutaway">
         <defs>
@@ -252,7 +274,7 @@ with left:
         <line class="component-line" x1="1038" y1="270" x2="1038" y2="348"/><text class="component-label" x="995" y="364">EXHAUST NOZZLE</text>
       </svg>
     </div>
-    """, unsafe_allow_html=True)
+    """, height=430, scrolling=False)
 
 with right:
     st.markdown(f"<div class='small-status'>Engine status: <span class='{status_class}'>{status_label}</span></div>", unsafe_allow_html=True)
