@@ -1,15 +1,12 @@
 """Streamlit Phase 4 fault detection page."""
 
 import os
-import sys
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
 
 from aeropulse.maintenance import FaultHistory, FaultConfig, run_fault_detection
 from aeropulse.simulator import simulate_fleet

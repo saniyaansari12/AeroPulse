@@ -1,13 +1,10 @@
 """Streamlit RUL prediction page using a saved AeroPulse model artifact."""
 
 import os
-import sys
 
 import streamlit as st
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
 
 from aeropulse.ml.rul import load_rul_artifact, predict_rul
 from aeropulse.simulator import simulate_fleet
