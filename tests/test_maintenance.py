@@ -108,3 +108,47 @@ def test_fault_history_deduplicates_and_records_in_memory(tmp_path):
     assert history.record(events) == 1
     assert history.record(events) == 0
     assert len(history) == 1
+
+
+@pytest.mark.parametrize(
+    ("mode", "sensor"),
+    [
+        ("overheating", "egt_c"),
+        ("excessive_vibration", "vib_mms"),
+        ("abnormal_pressure", "p3_kpa"),
+    ],
+)
+def test_demo_fault_injections_change_telemetry_and_trigger_detector(mode, sensor):
+    from aeropulse.maintenance import FaultConfig, run_fault_detection
+    from aeropulse.simulator import build_engine_trajectory, inject_demo_fault
+
+    baseline = build_engine_trajectory(1, "Healthy operation", 1.0, 0.02, 180, seed=7)
+    injected = inject_demo_fault(baseline, mode, start_cycle=90)
+    assert not np.allclose(injected[sensor], baseline[sensor])
+
+    report = run_fault_detection(
+        injected,
+        config=FaultConfig(train_fraction=0.4, min_samples=10),
+        run_isolation=False,
+    )
+    assert report.zflags[sensor].iloc[100:].any()
+    assert report.severities.iloc[100:].max() == Severity.CRITICAL
+
+
+def test_healthy_simulator_window_remains_normal():
+    from aeropulse.maintenance import FaultConfig, run_fault_detection
+    from aeropulse.simulator import build_engine_trajectory
+
+    frame = build_engine_trajectory(1, "Healthy operation", 1.0, 0.02, 180, seed=7).iloc[:50]
+    report = run_fault_detection(
+        frame,
+        config=FaultConfig(
+            baseline="all",
+            z_threshold=4.0,
+            z_critical=6.0,
+            sudden_change_z=6.0,
+            min_samples=10,
+        ),
+        run_isolation=False,
+    )
+    assert report.severities.max() == Severity.NORMAL

@@ -69,3 +69,21 @@ def test_fault_page_starts():
                             default_timeout=30)
     app.run()
     assert not app.exception
+    labels = [button.label for button in app.button]
+    assert {"Start", "Pause", "Reset", "Inject overheating",
+            "Inject excessive vibration", "Inject abnormal pressure"} <= set(labels)
+
+
+def test_fault_page_displays_injected_detector_severity():
+    app = AppTest.from_file(str(ROOT / "app" / "pages" / "04_Fault_Detection.py"),
+                            default_timeout=30)
+    app.session_state["fd_signature"] = (1, 180)
+    app.session_state["fd_cycle"] = 120
+    app.session_state["fd_running"] = False
+    app.session_state["fd_fault"] = "overheating"
+    app.session_state["fd_fault_start"] = 72
+    app.run()
+    assert not app.exception
+    current_severity = next(metric for metric in app.metric
+                            if metric.label == "Current severity")
+    assert current_severity.value == "CRITICAL"
